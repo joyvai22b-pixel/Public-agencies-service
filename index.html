@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PSA Official | Hybrid Live Chat</title>
+    
+    <meta name="theme-color" content="#002d72">
+    <link rel="manifest" href='data:application/json,{"name":"PSA Official","short_name":"PSA","start_url":"index.html","display":"standalone","background_color":"#002d72","theme_color":"#002d72","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3534/3534033.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+        body { background: #f0f4f8; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+        .glass-card { background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-radius: 28px; }
+        .hero-3d { background: linear-gradient(135deg, #002d72 0%, #0056b3 100%); border-radius: 35px; box-shadow: 0 15px 35px rgba(0,45,114,0.2); }
+        .chat-user { background: #002d72; color: white; border-radius: 20px 20px 0 20px; align-self: flex-end; }
+        .chat-admin { background: #e2e8f0; color: #1e293b; border-radius: 20px 20px 20px 0; align-self: flex-start; }
+        #admin-panel, #chat-window { display: none; }
+        .active-view { display: flex !important; }
+        img.chat-img { max-width: 180px; border-radius: 12px; margin-top: 5px; cursor: pointer; }
+    </style>
+</head>
+<body class="pb-32">
+
+    <header class="sticky top-0 z-[100] bg-white/90 backdrop-blur-md px-5 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-900 p-1.5 rounded-xl">
+                <img id="main-logo" src="https://cdn-icons-png.flaticon.com/512/3534/3534033.png" class="w-10 h-10 object-contain">
+            </div>
+            <div>
+                <h1 class="text-sm font-black text-blue-900 uppercase tracking-tighter">Public Services Agency</h1>
+                <p class="text-[8px] font-bold text-gray-400">LIC: WB-10-0196452</p>
+            </div>
+        </div>
+        <div class="flex bg-gray-200 p-1 rounded-full scale-90">
+            <button onclick="changeLang('bn')" id="bn-btn" class="px-3 py-1 text-[9px] font-black rounded-full bg-blue-900 text-white">BN</button>
+            <button onclick="changeLang('en')" id="en-btn" class="px-3 py-1 text-[9px] font-black rounded-full text-gray-500 ml-1">EN</button>
+        </div>
+    </header>
+
+    <div id="pwa-install" class="hidden m-4 bg-yellow-400 p-4 rounded-3xl flex justify-between items-center shadow-lg">
+        <span class="text-[10px] font-black uppercase">Install PSA Official App</span>
+        <button id="install-btn" class="bg-black text-white px-4 py-2 rounded-xl text-[9px] font-black">INSTALL</button>
+    </div>
+
+    <div class="m-5 p-8 hero-3d text-white relative overflow-hidden">
+        <div class="relative z-10">
+            <h2 id="hero-text" class="text-2xl font-black italic">আপনার বিশ্বস্ত সেবা পার্টনার</h2>
+            <p class="text-[9px] opacity-70 mt-2 font-bold uppercase tracking-[2px]">Estd. 2000 - Professional Service</p>
+        </div>
+    </div>
+
+    <div class="px-6 mb-4 flex items-center gap-3">
+        <h3 id="grid-title" class="text-[10px] font-black text-blue-900 uppercase">আমাদের সেবাসমূহ</h3>
+        <div class="h-[1px] flex-1 bg-gray-200"></div>
+    </div>
+    <div class="px-5 grid grid-cols-2 md:grid-cols-4 gap-4" id="cat-grid"></div>
+
+    <div id="chat-window" class="fixed inset-x-4 bottom-28 top-20 bg-white z-[500] rounded-[40px] shadow-2xl flex-col border overflow-hidden">
+        <div class="bg-blue-900 p-6 text-white flex justify-between items-center">
+            <div>
+                <h4 id="active-cat-name" class="font-black text-xs uppercase">Chat Support</h4>
+                <p class="text-[8px] opacity-70">Auto & Admin Hybrid System</p>
+            </div>
+            <button onclick="toggleChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-box" class="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50 flex flex-col"></div>
+        <div class="p-4 bg-white border-t flex items-center gap-2">
+            <input type="file" id="chat-media" class="hidden" accept="image/*" onchange="sendPhoto(this, 'user')">
+            <button onclick="document.getElementById('chat-media').click()" class="text-blue-900 px-2"><i class="fas fa-camera text-xl"></i></button>
+            <input type="text" id="chat-input" placeholder="লিখুন..." class="flex-1 bg-gray-100 p-3 rounded-2xl text-xs outline-none">
+            <button onclick="sendMsg('user')" class="bg-blue-900 text-white w-10 h-10 rounded-full flex items-center justify-center"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="fixed inset-0 bg-white z-[1000] flex-col overflow-y-auto">
+        <div class="bg-blue-900 p-6 text-white flex justify-between items-center sticky top-0 shadow-lg">
+            <h2 class="font-black text-sm uppercase italic">PSA Master Dashboard</h2>
+            <button onclick="location.reload()" class="bg-red-500 px-4 py-1 rounded-lg text-[9px] font-black uppercase">Exit</button>
+        </div>
+        <div class="p-6">
+            <div class="bg-blue-50 p-6 rounded-[30px] border border-blue-100 mb-8 text-center">
+                <p class="text-[10px] font-black text-blue-900 uppercase mb-4">Set App Logo</p>
+                <input type="file" accept="image/*" onchange="updateLogo(this)" class="text-[10px]">
+            </div>
+            <h3 class="text-xs font-black text-blue-900 uppercase mb-4">Live Category Rooms:</h3>
+            <div id="admin-rooms-list" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-6 left-6 right-6 h-20 glass-card z-[400] flex items-center justify-around border shadow-xl">
+        <button onclick="location.reload()" class="text-blue-900 text-xl"><i class="fas fa-home"></i></button>
+        <button onclick="adminLogin()" class="text-gray-400 text-xl"><i class="fas fa-shield-alt"></i></button>
+    </nav>
+
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyATxne5IejhbvXQ4nRAI_ggfR1LzSrx1Fo",
+            authDomain: "sasta-bazaar-5a1f6.firebaseapp.com",
+            databaseURL: "https://sasta-bazaar-5a1f6-default-rtdb.firebaseio.com",
+            projectId: "sasta-bazaar-5a1f6",
+            storageBucket: "sasta-bazaar-5a1f6.firebasestorage.app",
+            messagingSenderId: "109171472455",
+            appId: "1:109171472455:web:e1a20952f4bcb56e0a5962"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let uid = localStorage.getItem('psa_uid') || 'U' + Math.floor(Math.random() * 9999);
+        localStorage.setItem('psa_uid', uid);
+        let activeRoom = "";
+
+        // Logo System
+        db.ref('settings/logo').on('value', snap => { if(snap.val()) document.getElementById('main-logo').src = snap.val(); });
+        function updateLogo(input) {
+            const reader = new FileReader();
+            reader.onload = (e) => db.ref('settings').update({ logo: e.target.result });
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // 17 Systems Data
+        const systems = {
+            bn: { h: "আপনার বিশ্বস্ত সেবা পার্টনার", t: "আমাদের সেবাসমূহ", c: ["রুম রেন্ট", "প্রপার্টি সেল", "ড্রাইভার ভাড়া", "নার্স/আয়া", "বাড়ির লোক", "ইলেকট্রিশিয়ান", "প্লাম্বার", "রাজমিস্ত্রি", "মেকানিক", "সার্ভিসিং", "বাইক বুকিং", "গাড়ি বুকিং", "ডকুমেন্টস", "দেশি খাবার", "চাইনিজ খাবার", "শাক-সবজি", "প্রাইভেট সার্ভিস"] },
+            en: { h: "Trusted Service Partner", t: "Our Services", c: ["Room Rent", "Property Sale", "Driver Hire", "Nurse/Aya", "Home Staff", "Electrician", "Plumber", "Mason", "Mechanic", "Servicing", "Bike Booking", "Car Booking", "Documents", "Native Food", "Chinese Food", "Vegetables", "Private Service"] }
+        };
+        const icons = ["619153", "2290503", "2554903", "2966334", "10006192", "1904558", "2855278", "2972179", "1995470", "2311545", "2830305", "744465", "2991108", "3254593", "2276931", "2329865", "1067561"];
+
+        function render(l) {
+            document.getElementById('hero-text').innerText = systems[l].h;
+            document.getElementById('grid-title').innerText = systems[l].t;
+            const grid = document.getElementById('cat-grid');
+            grid.innerHTML = systems[l].c.map((n, i) => `
+                <div class="glass-card p-6 text-center active:scale-95 transition" onclick="openChat('${n}')">
+                    <img src="https://cdn-icons-png.flaticon.com/512/${icons[i]}/${icons[i]}.png" class="w-12 h-12 mx-auto mb-3 object-contain">
+                    <p class="text-[9px] font-black text-blue-900 uppercase">${n}</p>
+                </div>
+            `).join('');
+        }
+
+        // Hybrid Chat Logic
+        function openChat(cat) {
+            activeRoom = cat;
+            document.getElementById('active-cat-name').innerText = cat;
+            document.getElementById('chat-window').classList.add('active-view');
+            loadMessages(uid);
+        }
+
+        function toggleChat() { document.getElementById('chat-window').classList.remove('active-view'); }
+
+        function sendMsg(role, target = uid) {
+            const input = document.getElementById('chat-input');
+            if(!input.value) return;
+            const msgData = { sender: role, type: 'text', msg: input.value, time: Date.now() };
+            db.ref(`live_rooms/${activeRoom}/${target}`).push(msgData);
+            
+            // Auto-Reply Logic
+            if(role === 'user') {
+                setTimeout(() => {
+                    db.ref(`live_rooms/${activeRoom}/${target}`).push({
+                        sender: 'admin', type: 'text', msg: "ধন্যবাদ! আমরা আপনার মেসেজটি পেয়েছি। কিছুক্ষণের মধ্যেই আমাদের প্রতিনিধি আপনার সাথে কথা বলবে।", time: Date.now()
+                    });
+                }, 1000);
+            }
+            input.value = "";
+        }
+
+        function sendPhoto(input, role, target = uid) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                db.ref(`live_rooms/${activeRoom}/${target}`).push({ sender: role, type: 'photo', msg: e.target.result, time: Date.now() });
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function loadMessages(id) {
+            db.ref(`live_rooms/${activeRoom}/${id}`).on('value', snap => {
+                const box = document.getElementById('chat-box'); box.innerHTML = "";
+                snap.forEach(c => {
+                    const d = c.val();
+                    const style = d.sender === 'user' ? 'chat-user' : 'chat-admin';
+                    const content = d.type === 'photo' ? `<img src="${d.msg}" class="chat-img shadow-md">` : d.msg;
+                    box.innerHTML += `<div class="${style} p-4 max-w-[85%] text-[10px] font-bold shadow-sm">${content}</div>`;
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        // Admin Room Control
+        function adminLogin() {
+            if(prompt("Admin Access Pin:") === "787648255") {
+                document.getElementById('admin-panel').classList.add('active-view');
+                loadAdminRooms();
+            }
+        }
+
+        function loadAdminRooms() {
+            db.ref('live_rooms').on('value', snap => {
+                const list = document.getElementById('admin-rooms-list'); list.innerHTML = "";
+                snap.forEach(cat => {
+                    cat.forEach(user => {
+                        list.innerHTML += `<div class="bg-white p-5 rounded-[28px] shadow-sm border-l-8 border-blue-900 flex flex-col gap-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[9px] font-black bg-blue-900 text-white px-3 py-1 rounded-full uppercase">${cat.key}</span>
+                                <span class="text-[8px] font-bold text-gray-400">USER: ${user.key}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="adminReplyUI('${cat.key}', '${user.key}')" class="flex-1 bg-blue-900 text-white py-3 rounded-2xl text-[9px] font-black uppercase"><i class="fas fa-reply mr-2"></i>REPLY (TEXT/PHOTO)</button>
+                                <button onclick="window.open('tel:0123456789')" class="bg-green-600 text-white px-5 py-3 rounded-2xl text-[9px]"><i class="fas fa-phone"></i></button>
+                                <button onclick="db.ref('live_rooms/${cat.key}/${user.key}').remove()" class="bg-red-500 text-white px-5 py-3 rounded-2xl text-[9px]"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                    });
+                });
+            });
+        }
+
+        function adminReplyUI(cat, user) {
+            activeRoom = cat;
+            const msg = prompt("আপনার মেসেজ লিখুন (ফটো পাঠাতে 'IMG' লিখুন):");
+            if(msg === 'IMG') {
+                const input = document.createElement('input'); input.type = 'file';
+                input.onchange = (e) => sendPhoto(e.target, 'admin', user);
+                input.click();
+            } else if(msg) {
+                db.ref(`live_rooms/${cat}/${user}`).push({ sender: 'admin', type: 'text', msg: msg, time: Date.now() });
+            }
+        }
+
+        function changeLang(l) { render(l); }
+
+        // PWA Install
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault(); deferredPrompt = e;
+            document.getElementById('pwa-install').classList.remove('hidden');
+        });
+        document.getElementById('install-btn').onclick = () => { if(deferredPrompt) deferredPrompt.prompt(); };
+
+        window.onload = () => render('bn');
+    </script>
+</body>
+</html>
